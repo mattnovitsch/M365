@@ -2,318 +2,192 @@
 
 Generative AI introduces a new challenge for security teams: **you cannot secure what you cannot see**.
 
-### AI usage can appear in several different forms across the enterprise:
+AI usage can appear in several forms across the enterprise:
 
-* Users accessing public generative AI services from browsers
-* Developers installing local AI coding agents and CLI tools
-* AI agents connecting to Model Context Protocol (MCP) servers and tools
-* AI agents processing files, websites, repositories, prompts, and tool output
-* AI applications interacting with sensitive corporate information
+- Users accessing public generative AI services from browsers
+- Developers installing local AI coding agents and CLI tools
+- AI agents connecting to Model Context Protocol (MCP) servers and tools
+- AI agents processing files, websites, repositories, prompts, and tool output
+- AI applications interacting with sensitive corporate information
 
 The goal should not be to block AI. The goal is to establish **visibility, understand risk, and put appropriate guardrails around how AI is used**.
 
-## What's New (October 2026 Update)
+## What's New (December 2026 Update)
 
 | Area | Update |
 | --- | --- |
-| **Local AI agent discovery (Defender for Endpoint)** | Discovery now covers **Windows and macOS**. **macOS discovery is still in preview.** Agents appear after Defender **observes agent activity**, so an installed but unused agent might not appear. Discovery isn't a full software inventory. Use Defender Vulnerability Management software inventory for that. |
-| **Discovery licensing** | **Defender for Endpoint Plan 2** is the minimum license for discovery, the inventory, and Advanced Hunting (`AgentsInfo`). **Risk level, risk indicators, and security recommendations** require **Microsoft 365 E7** or **Microsoft Agent 365 + Defender for Endpoint Plan 2**. |
-| **Where to find agents** | Defender portal: **Assets > AI agents > Local agents**. Agent pages include an **Attack surface map** and **Security recommendations** tab. |
-| **Advanced Hunting** | Use `AgentsInfo` (`Platform == "LocalAgents"`) together with `ExposureGraphNodes` and `ExposureGraphEdges` to map agents to their devices, users, MCP servers, and reachable critical assets. |
-| **AI agent runtime protection (Preview)** | Defender now uses two inspection methods. **Agent-native event inspection** works through vendor hooks, for example Claude Code, Codex CLI, and GitHub Copilot CLI. **Network inspection** covers agent-to-LLM traffic for agents without hooks. Network inspection doesn't support agents that use **certificate pinning or HTTP/3**. |
-| **Runtime protection alerting** | Both **Audit** and **Block** raise a **Suspicious AI prompt injection** alert in Defender. Block also notifies the user and records the event in device protection history. The setting is protected by **tamper protection**. |
-| **Secure Score: AI-Readiness (GA, Sept 2026)** | New device recommendations tagged **AI-Readiness**: TPM 2.0, VBS, HVCI, and Windows LAPS. Path: **Exposure Management > Recommendations > Devices > Misconfigurations**, then filter by the **AI-Readiness** tag. |
-| **Purview DSPM** | **DSPM for AI (classic)** has been replaced by the new **Data Security Posture Management** experience. New AI capabilities aren't being added to the classic version. |
-| **Shadow AI prerequisites** | Frontier opt-in, Defender for Endpoint, **Microsoft 365 E5**, and **Intune enrollment** for managed Windows devices. **Global Secure Access** is optional and adds usage metadata. |
+| **Perception (assessment planning)** | Added Perception as a distinct AI security assessment discussion area. Confirm scope, technical feasibility, onboarding, timing, cost, and expected outputs before customer positioning. This guide does not claim a verified Perception product feature set. |
+| **Local AI agent discovery (Defender for Endpoint)** | Discovery covers supported Windows agents and macOS agents in preview, subject to current Microsoft documentation. Agents appear after observed activity; discovery is not a full software inventory. |
+| **Discovery licensing** | Review current Defender for Endpoint Plan 2 and additional risk insight licensing requirements before deployment. |
+| **Advanced Hunting** | Investigate local agents through `AgentsInfo` and, where available, Exposure Graph data. |
+| **AI agent runtime protection** | Review supported agent-native and network inspection methods, preview status, and limitations. |
+| **Secure Score AI-Readiness** | Review device recommendations for TPM 2.0, VBS, HVCI, and Windows LAPS. |
+| **Purview DSPM** | Use the newer Data Security Posture Management experience rather than assuming the classic DSPM for AI experience receives new capabilities. |
+| **Shadow AI** | Confirm Frontier, licensing, endpoint, and Intune prerequisites against current documentation. |
 
 ## Government Cloud Availability
 
-> [!IMPORTANT]
-> Microsoft 365 Government environments don't always have feature parity with the Commercial cloud. Preview AI security capabilities can be especially limited. **Validate availability for GCC, GCC High, and DoD before designing a control around a feature.**
+Microsoft 365 Government environments do not always have feature parity with Commercial. Validate each capability in GCC, GCC High, and DoD before committing to an architecture or customer deliverable.
 
-| Capability in this guide | Commercial | GCC | GCC High | DoD | Government tenant note |
-| --- | --- | --- | --- | --- | --- |
-| Microsoft Defender for Endpoint core service | Available | Available | Available | Available | Defender for Endpoint has dedicated US Government offerings, but Microsoft documents feature-parity gaps with Commercial. |
-| **Local AI agent discovery in Defender for Endpoint** | Available on Windows; **Preview on macOS** | **Not supported** | **Not supported** | **Not supported** | Microsoft explicitly requires the Commercial cloud and states that sovereign and national clouds aren't supported. This also affects the `AgentsInfo`-based local-agent inventory described below. |
-| **Local AI agent risk level, risk indicators, and recommendations** | Requires Microsoft 365 E7 or Agent 365 + MDE P2 | **Not supported** | **Not supported** | **Not supported** | Depends on local AI agent discovery, which is Commercial-only. |
-| **Shadow AI in Microsoft 365 admin center** | Preview / Frontier | **Not currently documented as supported** | **Not currently documented as supported** | **Not currently documented as supported** | Shadow AI depends on Defender for Endpoint local AI agent discovery. Because that prerequisite is Commercial-only, don't position the current Shadow AI experience as available for Government tenants unless Microsoft updates the documentation. |
-| **AI agent runtime protection in Defender for Endpoint** | Preview | **Verify before use** | **Verify before use** | **Verify before use** | Current runtime-protection documentation describes prerequisites and supported agents but doesn't explicitly document GCC/GCC High/DoD availability. Treat Government support as unconfirmed rather than assuming Commercial parity. |
-| Microsoft Defender for Cloud Apps / Cloud Discovery | Available | Available with Government-specific service differences | Available with Government-specific service differences | Available with Government-specific service differences | Defender for US Government is available, but Microsoft documents that Government functionality can differ from Commercial. Validate the specific Cloud Discovery / Generative AI workflow you plan to use. |
-| Microsoft Purview AI data-security capabilities / DSPM | Available according to licensing and prerequisites | **Verify individual capability** | **Verify individual capability** | **Verify individual capability** | Purview AI capabilities have their own licensing, workload, and cloud prerequisites. The referenced DSPM documentation doesn't provide a single GCC/GCC High/DoD parity statement for every AI feature in this guide. |
-| Microsoft 365 Baseline Security Mode | Available | **Verify in tenant** | **Verify in tenant** | **Verify in tenant** | Microsoft states BSM can be configured on all Microsoft 365 subscriptions and plans, but the referenced page is the Worldwide service view and doesn't explicitly establish Government-cloud parity for every BSM setting. |
+| Capability | Commercial | GCC / GCC High / DoD |
+| --- | --- | --- |
+| Defender for Endpoint core | Available, subject to service requirements | Government offerings available; check feature differences |
+| Local AI agent discovery | Supported platforms and preview states vary | Microsoft documentation identifies sovereign/national cloud restrictions |
+| Shadow AI | Verify preview and licensing prerequisites | Do not assume support without documentation |
+| AI agent runtime protection | Verify preview status and supported agents | Verify availability |
+| Defender for Cloud Apps discovery | Available, subject to licensing | Validate government-specific workflows |
+| Purview AI data security / DSPM | Depends on capability and license | Verify individual capabilities |
+| Microsoft 365 Baseline Security Mode | Verify subscription and settings | Verify individual settings |
+| **Perception** | **Availability and scope to be confirmed** | **Availability not established; confirm before positioning** |
 
-**Bottom line for Government customers:** The core Defender platform exists in US Government clouds, but the newer AI-specific capabilities in this guide shouldn't be assumed to have Commercial parity. The clearest documented gap today is **Defender for Endpoint local AI agent discovery**, which explicitly excludes sovereign and national clouds. Since the current **Shadow AI** experience depends on that capability, Government customers should also treat Shadow AI as unavailable/unconfirmed until Microsoft publishes Government-cloud support.
-
-**Microsoft Learn references for Government availability:**
-
-* [Microsoft Defender for Endpoint for US Government customers](https://learn.microsoft.com/en-us/defender-endpoint/gov)
-* [Discover local AI agents with Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/discover-local-ai-agents)
-* [Understand Shadow AI in Microsoft 365 admin center](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-shadow-ai?view=o365-worldwide)
-* [Baseline security mode settings](https://learn.microsoft.com/en-us/microsoft-365/baseline-security-mode/baseline-security-mode-settings?view=o365-worldwide)
+References:
+- [Microsoft Defender for Endpoint for US Government](https://learn.microsoft.com/en-us/defender-endpoint/gov)
+- [Discover local AI agents](https://learn.microsoft.com/en-us/defender-endpoint/discover-local-ai-agents)
+- [Understand Shadow AI](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-shadow-ai?view=o365-worldwide)
+- [Baseline security mode settings](https://learn.microsoft.com/en-us/microsoft-365/baseline-security-mode/baseline-security-mode-settings?view=o365-worldwide)
 
 ## Questions Microsoft Security Can Help Answer
 
-| Security question | Microsoft capability |
+| Security question | Microsoft capability or discussion area |
 | --- | --- |
-| What local AI agents are installed and active? | Microsoft Defender for Endpoint |
-| Which users and devices are running them? | Microsoft Defender for Endpoint |
-| What MCP servers are configured? | Microsoft Defender for Endpoint |
-| Which agents auto-approve their own actions or run in an untrusted host process? | Microsoft Defender for Endpoint (Advanced Hunting) |
-| Which agents run on critical devices or reach sensitive assets? | Microsoft Defender for Endpoint + Exposure Management |
-| Can local agents be investigated with Advanced Hunting? | Microsoft Defender for Endpoint |
-| Can supported agent activity be inspected for prompt injection? | Microsoft Defender for Endpoint AI agent runtime protection |
-| Are endpoints hardened against AI-accelerated attacks? | Microsoft Secure Score AI-Readiness recommendations |
-| Which cloud AI services are users accessing? | Microsoft Defender for Cloud Apps |
-| Which users are accessing those services? | Microsoft Defender for Cloud Apps |
-| Can discovered AI services be assessed and sanctioned or unsanctioned? | Microsoft Defender for Cloud Apps |
-| Can sensitive-data interactions with AI be investigated? | Microsoft Purview Data Security Posture Management |
-| Where can unmanaged or unapproved AI agents be reviewed? | Shadow AI in the Microsoft 365 admin center |
-| How can broader Microsoft 365 security defaults be established? | Microsoft 365 Baseline Security Mode |
+| What local AI agents are active, and on which devices? | Microsoft Defender for Endpoint |
+| What MCP servers and risky agent configurations are visible? | Microsoft Defender for Endpoint / Advanced Hunting |
+| What sensitive assets can agents reach? | Exposure Management, where supported |
+| Can supported agent activity be inspected for prompt injection? | Defender for Endpoint AI agent runtime protection |
+| Are endpoints hardened against AI-era attacks? | Secure Score AI-Readiness recommendations |
+| Which cloud AI services are users accessing? | Defender for Cloud Apps |
+| Can AI services be sanctioned or unsanctioned? | Defender for Cloud Apps |
+| What sensitive information is exposed to AI usage? | Microsoft Purview DSPM |
+| Where can unmanaged AI agents be reviewed? | Shadow AI in Microsoft 365 admin center |
+| What foundational M365 controls should be reviewed? | Microsoft 365 Baseline Security Mode |
+| **How should an AI security assessment be scoped, deployed, priced, and evaluated?** | **Perception assessment discovery and validation** |
 
 ## AI Security Layers at a Glance
 
 | Layer | Security question | Microsoft capability |
 | --- | --- | --- |
-| Endpoint readiness | Are devices hardened for AI-era threats? | Secure Score AI-Readiness recommendations |
-| Local AI discovery | What agents are active, and what can they reach? | Microsoft Defender for Endpoint |
-| Shadow AI | What unmanaged agents are being used? | Shadow AI in the Microsoft 365 admin center |
-| Cloud AI discovery | What AI sites, applications, and domains are being accessed? | Microsoft Defender for Cloud Apps |
+| Endpoint readiness | Are devices hardened for AI-era threats? | Secure Score AI-Readiness |
+| Local AI discovery | What agents are active, and what can they reach? | Defender for Endpoint |
+| Shadow AI | What unmanaged agents are being used? | Microsoft 365 admin center Shadow AI |
+| Cloud AI discovery | What AI sites, apps, and domains are accessed? | Defender for Cloud Apps |
 | Data guardrails | What sensitive information can users share with AI? | Microsoft Purview |
-| Runtime guardrails | Is a supported local agent encountering prompt injection or high-risk activity? | Microsoft Defender for Endpoint AI agent runtime protection |
-| Microsoft 365 hardening | What foundational Microsoft 365 security controls should be reviewed? | Microsoft 365 Baseline Security Mode |
+| Runtime guardrails | Is a supported agent encountering prompt injection? | Defender for Endpoint runtime protection |
+| Microsoft 365 hardening | Which foundational security settings need review? | Baseline Security Mode |
+| **AI security assessment** | **How can an organization evaluate AI security risk and plan next steps?** | **Perception (validate assessment scope and outputs)** |
 
 ## Where Do I Start?
 
-Do not start by blocking AI tools before understanding what is being used. Start with visibility, then move toward governance and enforcement.
+Start with visibility, then assess risk, governance, and enforcement. Do not block AI tools without first understanding the use case and potential impact.
 
 ### 1. Discover Local AI Agents
 
-Use Microsoft Defender for Endpoint to identify supported local AI agents on managed **Windows and macOS** endpoints. Defender shows the agent, device, user or account, and configured MCP servers. You can also investigate local AI agents with Advanced Hunting.
+**Where:** [Microsoft Defender portal](https://security.microsoft.com)
 
-**Prerequisites:**
+**Navigation:** **Assets > AI agents > Local agents**, where supported.
 
-* Commercial cloud
-* Microsoft Defender for Endpoint Plan 2
-* Devices onboarded to Defender for Endpoint
-* Microsoft Defender Antivirus in **active mode** with **real-time protection** enabled and current monthly platform and engine updates
+**Prerequisites:** Appropriate Defender for Endpoint licensing, onboarded devices, active Microsoft Defender Antivirus and supported platforms/versions. Check current requirements before customer deployment.
 
-No extra deployment or scripts are required. Discovery starts automatically once the prerequisites are met.
+**Note:** An installed but unused agent may not be listed because discovery relies on observed activity. Government cloud availability is restricted.
 
-**Portal path:** Microsoft Defender portal > **Assets** > **AI agents** > **Local agents**
+**Advanced Hunting starter query: local agent inventory**
 
-> [!NOTE]
-> Defender lists an agent **after it observes agent activity**. An installed agent that hasn't been used might not appear. Discovery provides security context. It isn't a complete software inventory.
-
-> [!NOTE]
-> **Licensing:** MDE Plan 2 covers discovery, the inventory, and Advanced Hunting. **Risk level, risk indicators, and security recommendations** require **Microsoft 365 E7** or **Microsoft Agent 365 + MDE Plan 2**.
-
-> [!NOTE]
-> **Government cloud:** Microsoft currently documents this capability as Commercial-cloud only. Sovereign and national clouds aren't supported, so this local AI agent inventory and its related Advanced Hunting workflow shouldn't be expected in GCC, GCC High, or DoD.
-
-What AI agents are running on my endpoints, who is using them, and what are they connected to?
-
-**Advanced Hunting starter query: current local AI agent inventory**
-
-```kql
+```kusto
 AgentsInfo
 | where Platform == "LocalAgents"
-| summarize arg_max(Timestamp, Name, Version, LifecycleStatus, RawAgentInfo) by AgentId
+| summarize arg_max(Timestamp, *) by AgentId
 | where LifecycleStatus !in~ ("Deleted", "Uninstalled")
 | extend AgentMetadata = RawAgentInfo.localAgentMetadata
-| extend Vendor = tostring(AgentMetadata.vendor),
-         Process = tostring(AgentMetadata.relatedProcess),
-         Device = tostring(AgentMetadata.deviceName),
-         Account = tostring(AgentMetadata.accountName)
-| summarize Installations = count(),
-            DeviceCount = dcount(Device),
-            Devices = make_set(Device, 100),
-            Versions = make_set(Version, 20),
-            Accounts = make_set_if(Account, isnotempty(Account), 50)
-    by Agent = Name, Vendor, Process
-| sort by DeviceCount desc, Installations desc
+| extend Device = tostring(AgentMetadata.deviceName),
+         Account = tostring(AgentMetadata.accountName),
+         Vendor = tostring(AgentMetadata.vendor)
+| project Timestamp, Name, Version, Device, Account, Vendor, LifecycleStatus
+| order by Timestamp desc
 ```
 
-**Advanced Hunting starter query: agents with risky configurations**
+**Advanced Hunting starter query: risky configurations**
 
-> [!TIP]
-> `autoApprove` and `trustedProcess` are reported as **strings**. Compare them to `"true"` or `"false"`. Don't use `tobool()`.
-
-```kql
+```kusto
 AgentsInfo
 | where Platform == "LocalAgents"
-| summarize arg_max(Timestamp, Name, Version, LifecycleStatus, RawAgentInfo) by AgentId
+| summarize arg_max(Timestamp, *) by AgentId
 | where LifecycleStatus !in~ ("Deleted", "Uninstalled")
-| extend AgentMetadata = RawAgentInfo.localAgentMetadata
-| extend AutoApprove = tostring(AgentMetadata.autoApprove),
-         TrustedProcess = tostring(AgentMetadata.trustedProcess),
-         Device = tostring(AgentMetadata.deviceName),
-         Account = tostring(AgentMetadata.accountName)
+| extend Metadata = RawAgentInfo.localAgentMetadata
+| extend AutoApprove = tostring(Metadata.autoApprove),
+         TrustedProcess = tostring(Metadata.trustedProcess)
 | where AutoApprove =~ "true" or TrustedProcess =~ "false"
-| project Agent = Name, Version, Device, Account, AutoApprove, TrustedProcess, LastSeen = Timestamp
-| sort by Device asc, Agent asc
+| project Timestamp, Name, Version, AutoApprove, TrustedProcess
 ```
 
-**Microsoft Learn:**
+`autoApprove` and `trustedProcess` are strings; compare to `"true"` and `"false"`.
 
-* [Local AI agent discovery with Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/local-agent-discovery-overview)
-* [Discover local AI agents with Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/discover-local-ai-agents)
+References:
+- [Local AI agent discovery overview](https://learn.microsoft.com/en-us/defender-endpoint/local-agent-discovery-overview)
+- [Discover local AI agents](https://learn.microsoft.com/en-us/defender-endpoint/discover-local-ai-agents)
 
 ### 2. Understand Shadow AI
 
-After agents are discovered, determine whether they are known and approved. The Shadow AI experience in the Microsoft 365 admin center is designed to help administrators discover, monitor, and govern unmanaged AI agents.
+Use Shadow AI capabilities in the Microsoft 365 admin center, where available, to understand unmanaged or unapproved agent usage. Confirm Frontier enrollment, Microsoft 365 licensing, Defender for Endpoint integration, and device management prerequisites.
 
-**Prerequisites:**
+### 3. Discover Cloud AI Services
 
-* Opt in to the **Frontier** preview in the Microsoft 365 admin center
-* Defender for Endpoint enabled on devices for local agent detection
-* **Microsoft 365 E5** license
-* **Microsoft Intune enrollment** for managed Windows devices
-* Optional: **Global Secure Access** for more usage metadata
+Use Defender for Cloud Apps discovery to identify generative AI websites and cloud services in use. Investigate usage, users, risk, and sanctioning decisions before applying enforcement.
 
-> [!NOTE]
-> **Government cloud:** The current Shadow AI preview requires Defender for Endpoint local AI agent discovery. Because Microsoft documents that discovery prerequisite as Commercial-cloud only, treat this Shadow AI experience as unavailable/unconfirmed for GCC, GCC High, and DoD until Government support is explicitly documented.
+**Where:** [Microsoft Defender portal](https://security.microsoft.com)
 
-Which AI agents are being used without IT visibility or approval?
+### 4. Assess Data Risk with Microsoft Purview
 
-**Microsoft Learn:** [Understand Shadow AI in Microsoft 365 admin center](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-shadow-ai?view=o365-worldwide)
+Use Data Security Posture Management to understand sensitive data exposure and AI-related data security risks. Review relevant data classification, DLP, and governance controls before enabling policies.
 
-### 3. Discover Cloud Generative AI Usage
+**Where:** [Microsoft Purview portal](https://purview.microsoft.com)
 
-Not every AI tool is installed locally. Users might access generative AI services through browsers or cloud applications. Microsoft Defender for Cloud Apps provides Cloud Discovery visibility into cloud applications accessed across the organization.
+### 5. Review Runtime Protection
 
-Security teams can review discovered applications in the **Generative AI** category, identify associated domains and users, review available usage and risk information, and determine whether applications align with organizational policy.
+Evaluate Defender for Endpoint AI agent runtime protection for supported agents and configurations. Verify inspection methods, preview limitations, supported platforms, licensing, and audit/block behavior before deployment.
 
-> [!IMPORTANT]
-> When an app is marked **Unsanctioned**, it's automatically blocked on devices onboarded to Defender for Endpoint. To warn and educate users instead of blocking, configure that option before unsanctioning apps.
+### 6. Review Microsoft 365 Baseline Security Mode
 
-> [!NOTE]
-> **Government cloud:** Defender services are available in US Government environments, but Microsoft documents feature differences from Commercial. Validate the specific Generative AI Cloud Discovery experience in the target Government tenant before relying on it.
+Use Baseline Security Mode to review Microsoft 365 security defaults and potential application impacts. Test changes before broad enforcement.
 
-Which generative AI services and domains are users accessing?
+### 7. Assess AI Security Readiness with Perception
 
-**Microsoft Learn:**
+**Purpose:** Include Perception as a dedicated **AI security assessment discussion area** alongside discovery, data protection, runtime protection, and hardening. Its exact product capabilities and customer availability must be validated before presenting specific technical outcomes.
 
-* [View discovered apps with the Cloud Discovery dashboard](https://learn.microsoft.com/en-us/defender-cloud-apps/discovered-apps)
-* [Manage generative AI apps for your organization](https://learn.microsoft.com/en-us/copilot/microsoft-365/manage-generative-ai-apps)
+#### Customer discovery questions
 
-### 4. Protect Data Going to AI with Microsoft Purview
+1. **Scope:** Which AI applications, agents, models, and environments need to be evaluated?
+2. **Objectives:** Which AI security risks or readiness gaps are the customer trying to understand?
+3. **Technical feasibility:** Which environments and workloads are supported, and what access or integrations are required?
+4. **Onboarding:** What prerequisites, permissions, setup steps, and expected deployment time apply?
+5. **Cost:** What licensing, consumption, assessment, or service costs are involved?
+6. **Outputs:** What evidence, findings, reports, or recommendations will the assessment actually provide?
+7. **Next steps:** Who owns the pilot, what success criteria apply, and how will findings translate into remediation?
 
-Microsoft Purview provides the data-security side of the AI guardrail strategy. Defender helps identify the AI applications and agents being used, while Purview addresses a separate question:
+#### Suggested customer conversation
 
-What corporate data are users sharing with AI?
+> We would like to evaluate whether Perception can help address your AI security assessment objectives. First, let's confirm the AI workloads in scope, the technical prerequisites, the expected time and cost, and the findings you would need from a pilot. We can then determine whether it is a good fit and agree on measurable next steps.
 
-### Relevant Microsoft Purview capabilities include:
+#### Readiness checklist
 
-* **Data Security Posture Management (DSPM):** Identifies and manages data-security risks associated with AI usage. **DSPM for AI (classic) has been replaced by the new DSPM experience.** New capabilities aren't being added to the classic version.
-* **Information Protection:** Identifies and protects sensitive information used in supported AI interactions.
-* **Data Loss Prevention (DLP):** Applies policies that control sensitive information shared with supported AI applications.
-* **Endpoint DLP:** Can warn or block users when they attempt to share sensitive information with supported third-party generative AI sites.
-* **Insider Risk Management:** The **Risky AI usage** policy template detects risky usage, including prompt injection attacks, and feeds these signals into Microsoft Defender XDR.
-* **Audit and compliance capabilities:** Support investigation and governance of covered Copilot, agent, enterprise AI, and other generative AI interactions.
+- [ ] Confirm the Perception offering and its supported scenarios with the product team.
+- [ ] Validate tenant, cloud, and geographic availability, including government environments.
+- [ ] Confirm access, permissions, onboarding dependencies, and data-handling requirements.
+- [ ] Establish an estimated onboarding timeline and identify technical owners.
+- [ ] Confirm pricing/licensing and any pilot costs.
+- [ ] Review a supported demonstration or sample assessment output.
+- [ ] Define customer success criteria and next-step ownership.
 
-This creates an important guardrail: an AI application might be permitted, but sensitive organizational data still requires protection.
+> **Important:** Perception is listed here as an assessment topic, **not as a verified, generally available Defender or Purview control**. Do not promise automated scanning, specific detections, remediation, licensing, or cloud support without product documentation or confirmation from the Perception team.
 
-> [!NOTE]
-> **Government cloud:** Don't assume every Purview AI or DSPM feature described here is present in GCC, GCC High, or DoD. Validate the individual capability, licensing, supported workload, and cloud before deployment.
+## Recommended Customer Engagement Sequence
 
-**Microsoft Learn:**
+1. **Discover:** Inventory AI services and agents using supported Microsoft security experiences.
+2. **Understand exposure:** Correlate users, devices, data, assets, and agent configurations.
+3. **Assess:** Discuss Perception where appropriate, validate its scope, and establish assessment success criteria.
+4. **Protect:** Apply proportionate endpoint, data, runtime, and Microsoft 365 controls.
+5. **Validate:** Measure improvements, review findings, and refine governance over time.
 
-* [Microsoft Purview data security and compliance protections for generative AI apps](https://learn.microsoft.com/en-us/purview/ai-microsoft-purview)
-* [Considerations for deploying Microsoft Purview DSPM for AI (classic)](https://learn.microsoft.com/en-us/purview/dspm-for-ai-considerations)
+## Documentation and Verification
 
-### 5. Add Runtime Guardrails
+Microsoft security features, licensing, preview states, and cloud availability change. Always validate the current Microsoft Learn documentation and customer tenant capabilities before presenting this guide as an implementation commitment.
 
-Discovery tells you that an AI agent exists. Runtime protection addresses what happens when an agent processes malicious content or attempts a risky action.
-
-Microsoft Defender for Endpoint AI agent runtime protection (Preview) inspects critical points in the agent loop for prompt injection and high-risk agent activity. It uses two inspection methods:
-
-| Method | How it works | Example coverage |
-| --- | --- | --- |
-| **Agent-native event inspection** | Uses vendor-supported agent hooks to audit or block at points in the agent workflow | Claude Code, Codex CLI, GitHub Copilot CLI |
-| **Network inspection** | Inspects covered agent-to-LLM network traffic for agents without hooks | Agents listed for network inspection in the support matrix |
-
-> [!NOTE]
-> Network inspection doesn't support agents that use **certificate pinning** or **HTTP/3**.
-
-**Modes:**
-
-| Mode | Behavior | Alert raised? |
-| --- | --- | --- |
-| **Audit** | Allows the action and records the detection | **Yes.** A Defender security alert is raised. |
-| **Block** | Blocks the threat, notifies the user in the agent UI and with a Windows toast notification, and records the event in device protection history | **Yes.** A Defender security alert is raised and correlated into incidents. |
-| **Disabled** | No inspection | No |
-
-Detections raise a **Suspicious AI prompt injection** alert. Microsoft recommends starting in **Audit** mode before moving to **Block**. The setting is protected by **tamper protection**.
-
-**Prerequisites:** MDE Plan 2, Microsoft 365 E5, Microsoft Agent 365, or Microsoft 365 E7; devices onboarded with Defender Antivirus in active mode with real-time protection on; supported Windows version with current platform, engine, and security intelligence updates; and a supported local AI agent installed.
-
-> [!NOTE]
-> **Government cloud:** Current Microsoft runtime-protection documentation doesn't explicitly confirm GCC, GCC High, or DoD availability. Treat Government support as **unconfirmed** and validate it before including runtime protection in a Government deployment plan.
-
-**Microsoft Learn:**
-
-* [AI agent runtime protection with Microsoft Defender for Endpoint (Preview)](https://learn.microsoft.com/en-us/defender-endpoint/ai-agent-runtime-protection-overview)
-* [Set up AI agent runtime protection with Microsoft Defender for Endpoint (Preview)](https://learn.microsoft.com/en-us/defender-endpoint/configure-ai-agent-runtime-protection)
-
-### 6. Harden Endpoints with AI-Readiness Recommendations
-
-Microsoft Secure Score includes **AI-Readiness** device recommendations (GA, September 2026) that help harden endpoints against AI-accelerated attacks:
-
-* **TPM 2.0:** Hardware root of trust
-* **VBS:** Isolates critical security functions
-* **HVCI:** Enforces kernel code integrity
-* **Windows LAPS:** Limits lateral movement through reused local admin credentials
-
-**Portal path:**
-
-1. Go to [https://security.microsoft.com](https://security.microsoft.com).
-2. Go to **Exposure Management** > **Recommendations** > **Devices** > **Misconfigurations**.
-3. Filter by the **AI-Readiness** tag.
-
-**Microsoft Learn:** [What's new in Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/whats-new-in-microsoft-defender-endpoint)
-
-### 7. Establish a Microsoft 365 Security Baseline
-
-AI-specific controls should be part of a broader security strategy. Review Microsoft 365 Baseline Security Mode alongside AI security controls to understand the broader security configuration of the Microsoft 365 environment.
-
-> [!NOTE]
-> **Government cloud:** Microsoft states that BSM can be configured on all Microsoft 365 subscriptions and plans, but the current BSM page is published in the Worldwide service view. Validate the BSM experience and each setting in the target GCC, GCC High, or DoD tenant rather than assuming complete parity.
-
-**Microsoft 365 admin center:** [Open Baseline Security Mode](https://admin.cloud.microsoft/?#/baselinesecuritymode)
-
-## A Simple AI Security Strategy
-
-```
-Discover -> Understand -> Assess -> Audit -> Control -> Monitor
-```
-
-* **Discover:** Identify local AI agents, MCP configurations, cloud AI applications, domains, users, and devices.
-* **Understand:** Determine how employees use AI and where unmanaged or Shadow AI exists.
-* **Assess:** Determine whether discovered tools align with security, compliance, and data-handling requirements. Review agent risk, auto-approve settings, and reach to critical assets.
-* **Audit:** Use audit capabilities where available to understand behavior before enforcement.
-* **Control:** Apply appropriate data and runtime guardrails based on policy and risk.
-* **Monitor:** Continue looking for new agents, applications, services, domains, and usage patterns.
-
-## Key Takeaway
-
-AI security is not one product or one control. Microsoft Defender for Endpoint, Microsoft Defender for Cloud Apps, Shadow AI, Microsoft Purview, and Microsoft 365 security controls provide different parts of the visibility and protection story.
-
-Find out what AI is being used in your environment, understand the associated data and runtime risks, and then decide what should be allowed, monitored, audited, governed, restricted, or blocked.
-
-For Government customers, add one more step: **validate cloud availability before selecting the control**. A capability available in Commercial or Preview shouldn't automatically be assumed to exist in GCC, GCC High, or DoD.
-
-## Microsoft Learn References
-
-* [Local AI agent discovery with Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/local-agent-discovery-overview)
-* [Discover local AI agents with Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/discover-local-ai-agents)
-* [AI agent runtime protection with Microsoft Defender for Endpoint (Preview)](https://learn.microsoft.com/en-us/defender-endpoint/ai-agent-runtime-protection-overview)
-* [Set up AI agent runtime protection with Microsoft Defender for Endpoint (Preview)](https://learn.microsoft.com/en-us/defender-endpoint/configure-ai-agent-runtime-protection)
-* [What's new in Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/whats-new-in-microsoft-defender-endpoint)
-* [Understand Shadow AI in Microsoft 365 admin center](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-shadow-ai?view=o365-worldwide)
-* [View discovered apps with the Cloud Discovery dashboard](https://learn.microsoft.com/en-us/defender-cloud-apps/discovered-apps)
-* [Manage generative AI apps for your organization](https://learn.microsoft.com/en-us/copilot/microsoft-365/manage-generative-ai-apps)
-* [Microsoft Purview data security and compliance protections for generative AI apps](https://learn.microsoft.com/en-us/purview/ai-microsoft-purview)
-* [Considerations for deploying Microsoft Purview DSPM for AI (classic)](https://learn.microsoft.com/en-us/purview/dspm-for-ai-considerations)
-* [Microsoft Defender for Endpoint for US Government customers](https://learn.microsoft.com/en-us/defender-endpoint/gov)
-* [Baseline security mode settings](https://learn.microsoft.com/en-us/microsoft-365/baseline-security-mode/baseline-security-mode-settings?view=o365-worldwide)
-* [Microsoft 365 admin center: Baseline Security Mode](https://admin.cloud.microsoft/?#/baselinesecuritymode)
+This guide is an AI-readiness discussion and planning resource, not a guarantee that every listed capability is available in every tenant.
